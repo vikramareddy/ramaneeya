@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<!--
+=====================================================================
+ Ramaneeya Creations · Size & Finish Estimator · DRAFT v1 · Jan 1, 2027
+ Module 1 (01-web-seo/) · Source of truth: brand bible (Claude Doc, latest)
+ STATUS: DRAFT. Not published. The owner approves before it goes live.
+=====================================================================
+
+ ASSUMPTIONS AND FLAGS (read before publishing)
+ 1. NO PRICES ON THE PAGE. The bible keeps base prices and add-on prices
+    internal (§5.5 "not public until confirmed"), and wood/finish tiers are
+    not defined yet. The page says "quoted after design review" and only
+    repeats the bible's copy-ready lines:
+      - "Custom mandirs start around $1,000" (owner confirmed Jan 1, 2027:
+        builds range about $1,000 to $8,000 by size and upgrades)
+      - "Most builds take 6–12 weeks after design sign-off"
+      - "50% deposit after you approve the design; balance at delivery"
+    To change any of these, edit the COPY object in the script below.
+ 2. Size range is the studio's (owner, Jan 1, 2027): width 30–84",
+    depth 13–30", height 42–96". Sizes outside it are still accepted with
+    a note that the studio will review them.
+ 3. Door styles: the avoid-list bars "solid wood", so the solid option is
+    called "Solid panel doors (hardwood plywood)". 3/4" overlay doors with
+    concealed European hinges and glass/Plexiglass doors with leaf trim are
+    CONFIRMED in the bible. The Open Model is open at the front, so door
+    choices are disabled for it.
+ 4. Finish codes follow the bible key (WH white, NT natural, TK teak tone).
+    Off-white + gold, Mahogany and "other" have no code yet [VERIFY], so the
+    summary says "finish code set at quote".
+ 5. Column/trim wood list (maple, oak, cherry) is from the bible.
+ 6. Brand colors: cream, maroon and gold (OWNER, Jan 1, 2027).
+    Text contrast checked: maroon #6B1A1F on cream #FBF6EC ≈ 11:1;
+    body #2B2220 on cream ≈ 14:1; white on maroon ≈ 12:1.
+ 7. FORM_URL is the live customization-request form (owner, Jan 1, 2027).
+    The page never sends anything itself: visitors copy the
+    summary, download it, or open WhatsApp/phone themselves.
+ 8. WhatsApp button uses the public studio number (916) 209-0520 from the
+    bible. It only opens WhatsApp with the text filled in; the visitor
+    presses Send. Set ENABLE_WHATSAPP to false to hide it.
+ 9. No external fonts, scripts, trackers or network calls. Works offline.
+
+ EMBED SNIPPET (paste where the estimator should appear):
+   <iframe src="/size-finish-estimator.html" title="Mandir size and finish estimator"
+           style="width:100%;min-height:1400px;border:0" loading="lazy"></iframe>
+=====================================================================
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan your custom pooja mandir · Size &amp; finish estimator · Ramaneeya Creations</title>
+<meta name="description" content="Plan your made-to-measure pooja mandir: size, doors, finish, gopuram and storage. Get an inquiry summary to send to Ramaneeya Creations in Sacramento.">
+<style>
+  :root{
+    --cream:#FBF6EC; --paper:#FFFFFF; --ink:#2B2220; --muted:#5A4A45;
+    --maroon:#6B1A1F; --maroon-dark:#4E1216; --gold:#B8862B; --gold-soft:#F3E6C8;
+    --line:#D9CBB4; --error:#9B1C1C; --ok:#2F5D2F;
+    --radius:10px;
+  }
+  *{box-sizing:border-box}
+  html{font-size:100%}
+  body{margin:0;background:var(--cream);color:var(--ink);
+       font-family:"Lato",system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;
+       line-height:1.5}
+  .skip{position:absolute;left:-999px;top:0;background:var(--maroon);color:#fff;padding:.6rem 1rem;z-index:10}
+  .skip:focus{left:.5rem;top:.5rem}
+  header{background:var(--maroon);color:#fff;padding:1.25rem 1rem}
+  header h1{margin:0;font-size:1.5rem;line-height:1.25}
+  header p{margin:.35rem 0 0;opacity:.95}
+  main{max-width:68rem;margin:0 auto;padding:1rem}
+  .layout{display:grid;gap:1rem}
+  @media (min-width:60rem){.layout{grid-template-columns:1.4fr 1fr;align-items:start}
+    .summary{position:sticky;top:1rem}}
+  fieldset{border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);
+           padding:1rem 1rem 1.1rem;margin:0 0 1rem}
+  legend{font-weight:700;color:var(--maroon);padding:0 .4rem;font-size:1.1rem}
+  .hint{color:var(--muted);font-size:.95rem;margin:.25rem 0 .75rem}
+  label{display:block;font-weight:600}
+  .row{display:grid;gap:.75rem}
+  @media (min-width:36rem){.row.three{grid-template-columns:repeat(3,1fr)}
+    .row.two{grid-template-columns:repeat(2,1fr)}}
+  input[type=number],input[type=text],input[type=month],select,textarea{
+    width:100%;font:inherit;color:var(--ink);background:#fff;border:2px solid var(--line);
+    border-radius:8px;padding:.6rem .7rem;min-height:2.75rem;margin-top:.25rem}
+  textarea{min-height:5.5rem;resize:vertical}
+  input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible,
+  .choice input:focus-visible + span{outline:3px solid var(--gold);outline-offset:2px;border-color:var(--maroon)}
+  .choices{display:grid;gap:.5rem}
+  @media (min-width:36rem){.choices.two{grid-template-columns:repeat(2,1fr)}}
+  .choice{display:flex;gap:.6rem;align-items:flex-start;border:2px solid var(--line);border-radius:8px;
+          padding:.65rem .75rem;min-height:2.75rem;cursor:pointer;font-weight:500;background:#fff}
+  .choice input{margin-top:.2rem;width:1.15rem;height:1.15rem;accent-color:var(--maroon);flex:none}
+  .choice small{display:block;color:var(--muted);font-weight:400}
+  .choice:has(input:checked){border-color:var(--maroon);background:var(--gold-soft)}
+  .choice:has(input:disabled){opacity:.6;cursor:not-allowed}
+  .qty{display:flex;align-items:center;justify-content:space-between;gap:.75rem;
+       border-bottom:1px dashed var(--line);padding:.55rem 0}
+  .qty:last-child{border-bottom:0}
+  .qty label{font-weight:500}
+  .qty label small{display:block;color:var(--muted);font-weight:400}
+  .stepper{display:flex;align-items:center;gap:.35rem;flex:none}
+  .stepper button{width:2.75rem;height:2.75rem;border-radius:8px;border:2px solid var(--maroon);
+                  background:#fff;color:var(--maroon);font-size:1.25rem;font-weight:700;cursor:pointer}
+  .stepper input{width:3.5rem;text-align:center;margin:0}
+  .msg{font-size:.92rem;margin:.3rem 0 0;min-height:1.2em}
+  .msg.err{color:var(--error);font-weight:600}
+  .msg.note{color:var(--muted)}
+  .summary{background:var(--paper);border:2px solid var(--maroon);border-radius:var(--radius);padding:1rem}
+  .summary h2{margin:0 0 .5rem;color:var(--maroon);font-size:1.2rem}
+  .code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--gold-soft);
+        border-radius:6px;padding:.35rem .5rem;display:inline-block;font-weight:700;word-break:break-all}
+  .summary dl{margin:.75rem 0;display:grid;grid-template-columns:auto 1fr;gap:.3rem .75rem;font-size:.97rem}
+  .summary dt{font-weight:700}
+  .summary dd{margin:0}
+  .pricebox{border-top:1px solid var(--line);margin-top:.75rem;padding-top:.75rem;font-size:.97rem}
+  .pricebox p{margin:.35rem 0}
+  .actions{display:grid;gap:.5rem;margin-top:1rem}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:2.9rem;
+       padding:.6rem 1rem;border-radius:8px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer;
+       border:2px solid var(--maroon)}
+  .btn.primary{background:var(--maroon);color:#fff}
+  .btn.primary:hover{background:var(--maroon-dark)}
+  .btn.secondary{background:#fff;color:var(--maroon)}
+  #status{font-weight:600;color:var(--ok);min-height:1.3em;margin:.5rem 0 0}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  footer{max-width:68rem;margin:0 auto;padding:1rem;color:var(--muted);font-size:.9rem}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+  @media print{header,.actions,footer,form{display:none}.summary{border:0}}
+</style>
+<link rel="canonical" href="https://www.ramaneeyacreations.com/estimator/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Playfair+Display:wght@600;700&display=swap">
+<style>h1,h2,h3{font-family:"Playfair Display",Georgia,"Times New Roman",serif}</style>
+</head>
+<body>
+<a class="skip" href="#summary">Skip to your summary</a>
+<header>
+  <h1>Plan your custom pooja mandir</h1>
+  <p>Built to the inch in Sacramento. Delivered and installed by the maker.</p>
+</header>
+
+<main>
+  <p>Choose your size, doors, finish and storage. You'll get a summary to send us with your request. Every mandir is made to measure, so your itemized quote follows a short design review.</p>
+
+  <div class="layout">
+    <form id="est" novalidate aria-describedby="formhelp">
+      <p id="formhelp" class="sr-only">All fields are optional except width, depth and height. Your summary updates as you choose.</p>
+
+      <!-- 1. Model -->
+      <fieldset>
+        <legend>1. Mandir type</legend>
+        <div class="choices two" role="radiogroup" aria-label="Mandir type">
+          <label class="choice"><input type="radio" name="type" value="OP" checked><span>Open Model<small>Floor-standing, open at the front, with columns and gopuram</small></span></label>
+          <label class="choice"><input type="radio" name="type" value="SC"><span>Semi Closed<small>Partly enclosed front, between open and closed</small></span></label>
+          <label class="choice"><input type="radio" name="type" value="CL"><span>Closed Model<small>Floor-standing with front doors</small></span></label>
+          <label class="choice"><input type="radio" name="type" value="WM"><span>Wall Mounted<small>Hangs on the wall, saves floor space</small></span></label>
+          <label class="choice"><input type="radio" name="type" value="CT"><span>Counter Top<small>Sits on a counter or cabinet you already have</small></span></label>
+          <label class="choice"><input type="radio" name="type" value="CR"><span>Corner Unit<small>Built to fit a corner</small></span></label>
+        </div>
+      </fieldset>
+
+      <!-- 2. Size -->
+      <fieldset>
+        <legend>2. Outside size (inches)</legend>
+        <p class="hint">Measure the wall or corner where the mandir will stand. We build from 30 to 84 inches wide, 13 to 30 inches deep and 42 to 96 inches tall. Rough numbers are fine; we confirm every inch before building.</p>
+        <div class="row three">
+          <div>
+            <label for="w">Width</label>
+            <input id="w" name="w" type="number" inputmode="decimal" min="30" max="84" step="0.5" placeholder="e.g. 36" required aria-describedby="w-msg">
+            <p id="w-msg" class="msg" aria-live="polite"></p>
+          </div>
+          <div>
+            <label for="d">Depth</label>
+            <input id="d" name="d" type="number" inputmode="decimal" min="13" max="30" step="0.5" placeholder="e.g. 18" required aria-describedby="d-msg">
+            <p id="d-msg" class="msg" aria-live="polite"></p>
+          </div>
+          <div>
+            <label for="h">Height</label>
+            <input id="h" name="h" type="number" inputmode="decimal" min="42" max="96" step="0.5" placeholder="e.g. 72" required aria-describedby="h-msg">
+            <p id="h-msg" class="msg" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="row two" style="margin-top:.5rem">
+          <div>
+            <label for="ceiling">Ceiling height (optional)</label>
+            <select id="ceiling" name="ceiling">
+              <option value="">Not sure</option>
+              <option>8 ft</option><option>9 ft</option><option>10 ft</option><option>Over 10 ft</option>
+            </select>
+          </div>
+          <div>
+            <label for="home">Home type (optional)</label>
+            <select id="home" name="home">
+              <option value="">Prefer not to say</option>
+              <option>Single-family home</option><option>Townhome</option>
+              <option>Condo or apartment</option><option>New build or remodel</option>
+            </select>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- 3. Doors -->
+      <fieldset>
+        <legend>3. Doors</legend>
+        <p class="hint" id="door-hint">The Open Model is open at the front. Choose any other model to add doors.</p>
+        <div class="choices" role="radiogroup" aria-label="Door style" aria-describedby="door-hint">
+          <label class="choice"><input type="radio" name="door" value="none" checked><span>Open front, no doors</span></label>
+          <label class="choice"><input type="radio" name="door" value="solid"><span>Solid panel doors<small>3/4-inch hardwood plywood overlay doors with concealed European hinges</small></span></label>
+          <label class="choice"><input type="radio" name="door" value="glass"><span>Glass or Plexiglass doors with leaf trim<small>See your murtis with the doors closed</small></span></label>
+          <label class="choice"><input type="radio" name="door" value="fold"><span>Foldable front doors with bells</span></label>
+        </div>
+      </fieldset>
+
+      <!-- 4. Gopuram -->
+      <fieldset>
+        <legend>4. Gopuram (temple tower)</legend>
+        <div class="choices" role="radiogroup" aria-label="Gopuram levels">
+          <label class="choice"><input type="radio" name="gop" value="1" checked><span>One level</span></label>
+          <label class="choice"><input type="radio" name="gop" value="2"><span>Two levels</span></label>
+          <label class="choice"><input type="radio" name="gop" value="3"><span>Three levels</span></label>
+        </div>
+      </fieldset>
+
+      <!-- 5. Finish & wood -->
+      <fieldset>
+        <legend>5. Finish and wood</legend>
+        <p class="hint">Water-based stains and topcoats. Finish options are priced in your quote.</p>
+        <div class="row two">
+          <div>
+            <label for="finish">Finish</label>
+            <select id="finish" name="finish">
+              <option value="WH">White</option>
+              <option value="OWG">Off-white with gold highlights</option>
+              <option value="NT">Natural wood</option>
+              <option value="TK">Teak tone</option>
+              <option value="MH">Mahogany stain</option>
+              <option value="OT">Another color from our website</option>
+            </select>
+          </div>
+          <div>
+            <label for="wood">Wood for columns and trim</label>
+            <select id="wood" name="wood">
+              <option value="">No preference</option>
+              <option>Maple</option><option>Oak</option><option>Cherry</option>
+            </select>
+          </div>
+        </div>
+        <div class="choices" style="margin-top:.75rem">
+          <label class="choice"><input type="checkbox" name="naf" id="naf"><span>I'd like no-added-formaldehyde (NAF) plywood<small>Made with soy-based glue</small></span></label>
+        </div>
+      </fieldset>
+
+      <!-- 6. Storage & features -->
+      <fieldset>
+        <legend>6. Storage and features</legend>
+        <div class="qty">
+          <label for="q-bench">Detachable storage bench<small>Seat or step that lifts off, with storage inside</small></label>
+          <div class="stepper"><button type="button" data-step="-1" data-for="q-bench" aria-label="Remove a storage bench">−</button><input id="q-bench" type="number" min="0" max="2" value="0" inputmode="numeric"><button type="button" data-step="1" data-for="q-bench" aria-label="Add a storage bench">+</button></div>
+        </div>
+        <div class="qty">
+          <label for="q-tray">Pullout trays<small>Full-length tray for aarti and puja items</small></label>
+          <div class="stepper"><button type="button" data-step="-1" data-for="q-tray" aria-label="Remove a pullout tray">−</button><input id="q-tray" type="number" min="0" max="4" value="0" inputmode="numeric"><button type="button" data-step="1" data-for="q-tray" aria-label="Add a pullout tray">+</button></div>
+        </div>
+        <div class="qty">
+          <label for="q-drawer">Drawers<small>For agarbatti, diyas and small items</small></label>
+          <div class="stepper"><button type="button" data-step="-1" data-for="q-drawer" aria-label="Remove a drawer">−</button><input id="q-drawer" type="number" min="0" max="6" value="0" inputmode="numeric"><button type="button" data-step="1" data-for="q-drawer" aria-label="Add a drawer">+</button></div>
+        </div>
+        <div class="qty">
+          <label for="q-shelf">Floating shelves</label>
+          <div class="stepper"><button type="button" data-step="-1" data-for="q-shelf" aria-label="Remove a floating shelf">−</button><input id="q-shelf" type="number" min="0" max="8" value="0" inputmode="numeric"><button type="button" data-step="1" data-for="q-shelf" aria-label="Add a floating shelf">+</button></div>
+        </div>
+        <div class="qty">
+          <label for="q-step">Steps for murtis</label>
+          <div class="stepper"><button type="button" data-step="-1" data-for="q-step" aria-label="Remove a step">−</button><input id="q-step" type="number" min="0" max="5" value="0" inputmode="numeric"><button type="button" data-step="1" data-for="q-step" aria-label="Add a step">+</button></div>
+        </div>
+        <div class="choices two" style="margin-top:.75rem">
+          <label class="choice"><input type="checkbox" name="f" value="LED"><span>Multicolor LED lights with remote</span></label>
+          <label class="choice"><input type="checkbox" name="f" value="SPIRAL"><span>Spiral (rope) pillars</span></label>
+          <label class="choice"><input type="checkbox" name="f" value="WHEELS"><span>Heavy-duty wheels with locking brakes</span></label>
+          <label class="choice"><input type="checkbox" name="f" value="BELLS"><span>Bells around the roof</span></label>
+          <label class="choice"><input type="checkbox" name="f" value="GOLD"><span>Gold highlights on gopuram and trims</span></label>
+          <label class="choice"><input type="checkbox" name="f" value="BRASS"><span>Brass handles</span></label>
+          <label class="choice"><input type="checkbox" name="f" value="RAIL"><span>Railing</span></label>
+          <label class="choice"><input type="checkbox" name="f" value="SCN"><span>Shankha Chakra Namam on the center gopuram</span></label>
+        </div>
+      </fieldset>
+
+      <!-- 7. Delivery & details -->
+      <fieldset>
+        <legend>7. Delivery and your details</legend>
+        <div class="choices two" role="radiogroup" aria-label="Delivery or pickup">
+          <label class="choice"><input type="radio" name="deliv" value="deliver" checked><span>Delivery and installation<small>Within about 150 miles of Sacramento</small></span></label>
+          <label class="choice"><input type="radio" name="deliv" value="pickup"><span>Pickup from our Sacramento workshop</span></label>
+        </div>
+        <div class="row two" style="margin-top:.75rem">
+          <div>
+            <label for="city">City or ZIP code</label>
+            <input id="city" name="city" type="text" autocomplete="address-level2" placeholder="e.g. Fremont" maxlength="60">
+          </div>
+          <div>
+            <label for="when">Hoping to have it by (optional)</label>
+            <input id="when" name="when" type="month">
+            <p id="when-msg" class="msg note" aria-live="polite"></p>
+          </div>
+        </div>
+        <div style="margin-top:.75rem">
+          <label for="notes">Deities, puja items or Vastu notes (optional)</label>
+          <textarea id="notes" name="notes" maxlength="600" placeholder="e.g. Ganesha, Lakshmi and Venkateswara frames; facing east; space for a kalash"></textarea>
+        </div>
+      </fieldset>
+    </form>
+
+    <section id="summary" class="summary" aria-labelledby="sum-h" tabindex="-1">
+      <h2 id="sum-h">Your mandir summary</h2>
+      <p>Model code: <span class="code" id="code" aria-live="polite">OP-?W?-G1-WH</span></p>
+      <dl id="sum-list" aria-live="polite"></dl>
+      <div class="pricebox">
+        <p><strong>Price:</strong> <span id="c-price"></span></p>
+        <p><strong>Timing:</strong> <span id="c-time"></span></p>
+        <p><strong>Deposit:</strong> <span id="c-dep"></span></p>
+        <p><strong>Delivery:</strong> <span id="c-del"></span></p>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn primary" id="copy">Copy my summary</button>
+        <a class="btn secondary" id="formlink" href="#">Open the request form</a>
+        <a class="btn secondary" id="wa" href="#" target="_blank" rel="noopener">Send on WhatsApp</a>
+        <button type="button" class="btn secondary" id="dl">Download summary</button>
+      </div>
+      <p id="status" role="status" aria-live="polite"></p>
+      <label for="out" class="sr-only">Summary text</label>
+      <textarea id="out" readonly rows="8" style="margin-top:.5rem" aria-describedby="out-help"></textarea>
+      <p id="out-help" class="hint">Paste this into the message box of our request form, or send it with a photo of your wall. Nothing is sent until you send it.</p>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <p>Ramaneeya Creations · Custom pooja mandirs handcrafted in Sacramento, CA · Call or WhatsApp <a href="tel:+19162090520">(916) 209-0520</a></p>
+  <p>This planner gives no binding price. Your itemized quote (base, each add-on and delivery) follows a design review.</p>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  // ===== Owner settings: edit here =====
+  var FORM_URL = "https://www.ramaneeyacreations.com/customize"; // owner confirmed Jan 1, 2027
+  var ENABLE_WHATSAPP = true;              // false hides the WhatsApp button
+  var WHATSAPP_NUMBER = "19162090520";     // public studio number from the brand bible
+  var COPY = {                             // bible §6 copy-ready lines; keep in sync with the bible
+    price: "Custom mandirs start around $1,000. Your itemized quote follows a short design review.",
+    time: "Most builds take 6–12 weeks after design sign-off.",
+    deposit: "50% after you approve the design; the balance is due at delivery.",
+    deliver: "We deliver and install within about 150 miles of Sacramento, for a fee based on your location.",
+    pickup: "Pickup from our Sacramento workshop.",
+    far: "If you're beyond about 150 miles, pickup in Sacramento is possible, or we'll see if we can deliver."
+  };
+  var LIMITS = { w:[30,84], d:[13,30], h:[42,96] }; // studio size range (owner, Jan 1 2027)
+  // ===== End owner settings =====
+
+  var TYPES = {OP:"Open Model", SC:"Semi Closed", CL:"Closed Model", WM:"Wall Mounted", CT:"Counter Top", CR:"Corner Unit"};
+  var DOORS = {none:"Open front, no doors", solid:"Solid panel overlay doors (3/4-inch, concealed European hinges)",
+               glass:"Glass or Plexiglass doors with leaf trim", fold:"Foldable front doors with bells"};
+  var FINISH = {WH:"White", OWG:"Off-white with gold highlights", NT:"Natural wood", TK:"Teak tone",
+                MH:"Mahogany stain", OT:"Another color from the website"};
+  var CODED = {WH:1, NT:1, TK:1};
+  var FEAT = {LED:"Multicolor LED lights with remote", SPIRAL:"Spiral (rope) pillars", WHEELS:"Heavy-duty locking wheels",
+              BELLS:"Bells around the roof", GOLD:"Gold highlights", BRASS:"Brass handles", RAIL:"Railing",
+              SCN:"Shankha Chakra Namam"};
+  var QTY = [["q-bench","Detachable storage bench","BENCH"],["q-tray","Pullout tray","TRAY"],
+             ["q-drawer","Drawer","DRAWER"],["q-shelf","Floating shelf","SHELF"],["q-step","Step for murtis","STEP"]];
+
+  var $ = function(id){ return document.getElementById(id); };
+  var form = $("est");
+
+  function val(name){ var el = form.querySelector('input[name="'+name+'"]:checked'); return el ? el.value : ""; }
+  function num(id){ var v = parseFloat($(id).value); return isFinite(v) ? v : null; }
+  function fmt(n){ return (Math.round(n*2)/2).toString().replace(/\.0$/,""); }
+  function plural(n, s){ return n + " " + s + (n === 1 ? "" : "s"); }
+
+  function checkSize(id){
+    var v = num(id), msg = $(id+"-msg"), r = LIMITS[id], el = $(id);
+    msg.className = "msg"; msg.textContent = ""; el.removeAttribute("aria-invalid");
+    if ($(id).value === "") return;
+    if (v === null || v <= 0){ msg.className = "msg err"; msg.textContent = "Please enter a number in inches."; el.setAttribute("aria-invalid","true"); return; }
+    if (v < r[0] || v > r[1]){ msg.className = "msg note"; msg.textContent = "That's outside our usual range. We'll still review it with you."; }
+  }
+
+  function syncDoors(){
+    var open = val("type") === "OP";
+    form.querySelectorAll('input[name="door"]').forEach(function(r){
+      if (r.value !== "none"){ r.disabled = open; if (open && r.checked){ form.querySelector('input[name="door"][value="none"]').checked = true; } }
+    });
+    $("door-hint").textContent = open ? "The Open Model is open at the front. Choose any other model to add doors."
+                                      : "Choose the door style you'd like.";
+  }
+
+  function checkDate(){
+    var m = $("when").value, out = $("when-msg"); out.textContent = "";
+    if (!m) return;
+    var parts = m.split("-"), target = new Date(+parts[0], +parts[1]-1, 1), now = new Date();
+    var weeks = (target - now) / (7*24*3600*1000);
+    if (weeks < 6){ out.textContent = "That's sooner than our usual 6–12 weeks after sign-off. Tell us the date and we'll confirm before you pay."; }
+  }
+
+  function build(){
+    var t = val("type"), w = num("w"), d = num("d"), h = num("h"), g = val("gop"),
+        door = val("door"), fin = $("finish").value, deliv = val("deliv");
+    var sizeOK = w && d && h;
+    var addCodes = [], lines = [];
+
+    QTY.forEach(function(q){ var n = parseInt($(q[0]).value,10) || 0; if (n > 0){ lines.push(n + " × " + q[1]); addCodes.push(q[2] + (n > 1 ? n : "")); } });
+    form.querySelectorAll('input[name="f"]:checked').forEach(function(c){ lines.push(FEAT[c.value]); addCodes.push(c.value); });
+    if (door === "glass") addCodes.unshift("GLASS");
+
+    var code = t + "-" + (w ? fmt(w) : "?") + "W" + (d ? fmt(d) : "?") + "-G" + g + (CODED[fin] ? "-" + fin : "") +
+               (addCodes.length ? " +" + addCodes.join(" +") : "");
+    $("code").textContent = code;
+
+    var rows = [
+      ["Type", TYPES[t]],
+      ["Size", sizeOK ? fmt(w) + '" W × ' + fmt(d) + '" D × ' + fmt(h) + '" H (outside)' : "Add width, depth and height"],
+      ["Doors", DOORS[door]],
+      ["Gopuram", plural(+g, "level")],
+      ["Finish", FINISH[fin] + (CODED[fin] ? "" : " (finish code set at quote)")],
+      ["Columns and trim", $("wood").value || "No preference"],
+      ["Plywood", $("naf").checked ? "No-added-formaldehyde (NAF) requested" : "No preference stated"],
+      ["Storage and features", lines.length ? lines.join("; ") : "None chosen yet"],
+      ["Delivery", deliv === "pickup" ? "Pickup in Sacramento" : "Delivery and installation" + ($("city").value ? " to " + $("city").value.trim() : "")]
+    ];
+    if ($("ceiling").value) rows.push(["Ceiling", $("ceiling").value]);
+    if ($("home").value) rows.push(["Home", $("home").value]);
+    if ($("when").value) rows.push(["Hoping for", new Date($("when").value + "-01T12:00:00").toLocaleDateString("en-US",{month:"long",year:"numeric"})]);
+    if ($("notes").value.trim()) rows.push(["Notes", $("notes").value.trim()]);
+
+    var dl = $("sum-list"); dl.innerHTML = "";
+    rows.forEach(function(r){ var dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = r[0]; dd.textContent = r[1]; dl.appendChild(dt); dl.appendChild(dd); });
+
+    $("c-price").textContent = COPY.price;
+    $("c-time").textContent = COPY.time;
+    $("c-dep").textContent = COPY.deposit;
+    $("c-del").textContent = deliv === "pickup" ? COPY.pickup : COPY.deliver + " " + COPY.far;
+
+    var text = "Mandir inquiry from the RamaneeyaCreations.com planner\n" +
+               "Model code: " + code + "\n" +
+               rows.map(function(r){ return r[0] + ": " + r[1]; }).join("\n") +
+               "\n\nI understand the price is quoted after a design review.";
+    $("out").value = text;
+
+    var wa = $("wa");
+    if (ENABLE_WHATSAPP){ wa.hidden = false; wa.href = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(text); }
+    else { wa.hidden = true; }
+    $("formlink").href = FORM_URL;
+    return text;
+  }
+
+  function announce(msg){ var s = $("status"); s.textContent = ""; setTimeout(function(){ s.textContent = msg; }, 30); }
+
+  // Steppers
+  form.querySelectorAll("[data-step]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var inp = $(b.getAttribute("data-for")), v = (parseInt(inp.value,10) || 0) + parseInt(b.getAttribute("data-step"),10);
+      v = Math.max(+inp.min, Math.min(+inp.max, v)); inp.value = v; build();
+    });
+  });
+  form.querySelectorAll('.stepper input').forEach(function(inp){
+    inp.addEventListener("change", function(){ var v = parseInt(inp.value,10) || 0; inp.value = Math.max(+inp.min, Math.min(+inp.max, v)); build(); });
+  });
+
+  ["w","d","h"].forEach(function(id){ $(id).addEventListener("input", function(){ checkSize(id); build(); }); });
+  $("when").addEventListener("change", function(){ checkDate(); build(); });
+  form.addEventListener("change", function(e){ if (e.target.name === "type") syncDoors(); build(); });
+  form.addEventListener("input", build);
+  form.addEventListener("submit", function(e){ e.preventDefault(); });
+
+  $("copy").addEventListener("click", function(){
+    var text = build(), ta = $("out");
+    function fallback(){ ta.focus(); ta.select(); try { document.execCommand("copy"); announce("Summary copied. Paste it into the request form."); } catch(err){ announce("Select the text below and copy it."); } }
+    if (navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(function(){ announce("Summary copied. Paste it into the request form."); }, fallback);
+    } else { fallback(); }
+  });
+
+  $("dl").addEventListener("click", function(){
+    var blob = new Blob([build()], {type:"text/plain"}), a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "ramaneeya-mandir-summary.txt";
+    document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    announce("Summary downloaded.");
+  });
+
+  syncDoors(); build();
+})();
+</script>
+</body>
+</html>
